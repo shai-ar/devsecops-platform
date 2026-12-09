@@ -17,3 +17,7 @@ OPA/Rego or Cedar for centralized policy, signed in-toto attestations and Sigsto
 Missing scans, mismatched artifacts, malformed counts and unresolved findings fail closed. Forged or stale reports remain possible without signature and freshness validation. SCA and secrets evidence are modeled, not actual scanner integrations. No production release or compliance certification claimed.
 
 [Policy](gate.py) | [Tests](test_gate.py) | [CI](.github/workflows/ci.yml)
+
+## Rights and responsible contributions
+
+[Rights notice](NOTICE.md) · [Security policy](SECURITY.md) · [Contribution policy](CONTRIBUTING.md). A separate workflow scans tracked files for potential secrets; it is not integrated into the modeled release gate.
