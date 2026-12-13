@@ -10,6 +10,11 @@ Separate policy evaluation from scanner execution and deployment. The pure evalu
 ## Run
 Python 3.11+: `python -m unittest discover -v`. CI runs tests and Bandit medium/high severity checks. No runtime third-party dependencies.
 
+## Synthetic authenticated evidence reference
+The optional [adapter](evidence.py) validates scanner-specific HMAC-SHA256 codes and timestamps before delegating to the unchanged release evaluator. Run `python -m unittest discover -v` with Python 3.11+ to execute the baseline and [authentication](test_evidence.py) and [boundary](test_boundary.py) tests (21 methods). The 300-second freshness window is inclusive; future timestamps are rejected. Invalid clock configuration raises ValueError and callers must block release.
+
+This lab uses synthetic keys and reports, not actual scanner execution. Shared-key trust, replay within the window, key rotation and cross-language canonicalization remain limitations. Prefer asymmetric attestations for independent verification. The baseline evaluator remains unauthenticated when called directly. Rollback: revert the reference changes without weakening the existing release policy. No deployment occurs. See [issue #3](https://github.com/shai-ar/devsecops-platform/issues/3) for local evidence; exact-head CI and expanded Bandit coverage remain review gates.
+
 ## Alternatives
 OPA/Rego or Cedar for centralized policy, signed in-toto attestations and Sigstore for provenance, CycloneDX/SPDX for SBOM, isolated runners and environment approvals for deployment. These are design alternatives, not implemented integrations.
 
