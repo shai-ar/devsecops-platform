@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/shai-ar/devsecops-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/shai-ar/devsecops-platform/actions/workflows/ci.yml)
 
-Executable, Reference implementation for fail-closed release policy. Normalized SAST, SCA and secrets reports must match the candidate SHA-256 digest and contain zero high or critical findings.
+Executable reference implementation for fail-closed release policy. Normalized SAST, SCA and secrets reports must match the candidate SHA-256 digest and contain zero high or critical findings.
 
 ## Design
 Separate policy evaluation from scanner execution and deployment. The pure evaluator returns a decision and reasons; it does not deploy. Evidence authenticity must be established upstream; digest equality alone is not attestation.
