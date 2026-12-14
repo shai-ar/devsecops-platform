@@ -29,3 +29,7 @@ Missing scans, mismatched artifacts, malformed counts and unresolved findings fa
 ## Rights and responsible contributions
 
 [Rights notice](NOTICE.md) · [Security policy](SECURITY.md) · [Contribution policy](CONTRIBUTING.md). A separate workflow scans tracked files for potential secrets; it is not integrated into the modeled release gate.
+
+## Credential management
+
+See the [vault-first credential policy](docs/credential-management.md). This policy does not establish that a vault or federation has been provisioned.
