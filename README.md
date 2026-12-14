@@ -33,3 +33,7 @@ Missing scans, mismatched artifacts, malformed counts and unresolved findings fa
 ## Credential management
 
 See the [vault-first credential policy](docs/credential-management.md). This policy does not establish that a vault or federation has been provisioned.
+
+## Release input contract
+
+The normalized evaluator accepts plain dictionaries for the report container and individual scanner reports. Malformed containers return a structured denial; invalid candidate digests still raise `ValueError` and callers must block release. This avoids exceptions from malformed report containers without changing authentication or deployment behavior. Run `python -m unittest test_gate -v` and the full discovery suite. A typed schema validator is an alternative for larger interfaces; this dependency-free reference deliberately keeps the contract small. Rollback: revert this increment; callers must continue to deny on exceptions. No production deployment.
