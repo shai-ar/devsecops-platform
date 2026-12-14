@@ -10,6 +10,14 @@ Separate policy evaluation from scanner execution and deployment. The pure evalu
 ## Run
 Python 3.11+: `python -m unittest discover -v`. CI runs tests and Bandit medium/high severity checks. No runtime third-party dependencies.
 
+## Synthetic authenticated evidence reference
+The optional [adapter](evidence.py) validates scanner-specific HMAC-SHA256 codes and timestamps before delegating to the unchanged release evaluator. Run `python -m unittest discover -v` with Python 3.11+ to execute the baseline and [authentication](test_evidence.py) and [boundary](test_boundary.py) tests through automatic discovery. The 300-second freshness window is inclusive; future timestamps are rejected. Invalid clock configuration raises ValueError and callers must block release.
+
+This lab uses synthetic keys and reports, not actual scanner execution. Shared-key trust, replay within the window, key rotation and cross-language canonicalization remain limitations. Prefer asymmetric attestations for independent verification. The baseline evaluator remains unauthenticated when called directly. Rollback: revert the reference changes without weakening the existing release policy. No deployment occurs. See [issue #3](https://github.com/shai-ar/devsecops-platform/issues/3) for local evidence. For the source revision `65c7f09b3c85c360639bbc33f4308a78b9dd8299`, [regression and security](https://github.com/shai-ar/devsecops-platform/actions/runs/49129332275) and [secret audit](https://github.com/shai-ar/devsecops-platform/actions/runs/49129332232) succeeded on 13 December 2026. [PR #7](https://github.com/shai-ar/devsecops-platform/pull/7) records 22 passing tests and Bandit coverage of both policy and authentication modules. These are historical revision-specific results; subsequent revisions require fresh CI and maintainer review.
+
+## Control evidence
+The artifact binding, scanner authentication and negative tests provide limited technical evidence relevant to SOC 2 CC8.1 (change management), ISO 27001 A.8.29 (security testing) and A.8.32 (change management), and NIST AI RMF MEASURE/MANAGE when applied to AI delivery. ISO 42001 operational risk controls and EU AI Act applicability require system-specific assessment; this lab does not establish conformity. Related agent authorization reference: [LLM Security Platform](https://github.com/shai-ar/llm-security-platform).
+
 ## Alternatives
 OPA/Rego or Cedar for centralized policy, signed in-toto attestations and Sigstore for provenance, CycloneDX/SPDX for SBOM, isolated runners and environment approvals for deployment. These are design alternatives, not implemented integrations.
 
