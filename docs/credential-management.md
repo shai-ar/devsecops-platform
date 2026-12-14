@@ -1,0 +1,3 @@
+# Credential management
+
+Never commit credentials or vault exports. Public clones are anonymous. Use scoped ephemeral GitHub Actions tokens for CI, read-only by default; disable persisted checkout credentials when not needed. External secrets belong in an approved vault, accessed via short-lived OIDC federation restricted to this repository and approved environment. Local access uses an OS credential manager or vault CLI. Do not log secrets or pass them in command arguments. Rotate exposed credentials and review history. See [shared credential policy](https://github.com/shai-ar/open-research/pull/20). Vault provisioning, access policies and secret scanning settings require separate verification; this document is not evidence of deployment.
