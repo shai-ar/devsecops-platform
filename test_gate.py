@@ -20,3 +20,13 @@ class GateTests(unittest.TestCase):
         self.assertFalse(evaluate(self.reports,self.digest)["allowed"])
     def test_invalid_digest(self):
         with self.assertRaises(ValueError): evaluate({},"bad")
+    def test_invalid_report_containers(self):
+        for reports in (None, [], (), "reports", 1, True):
+            with self.subTest(reports=reports):
+                self.assertEqual(evaluate(reports,self.digest),
+                                 {"allowed":False,"reasons":["invalid reports container"]})
+    def test_invalid_nested_report(self):
+        for report in (None, [], "passed", True):
+            with self.subTest(report=report):
+                reports=dict(self.reports,sast=report)
+                self.assertFalse(evaluate(reports,self.digest)["allowed"])
