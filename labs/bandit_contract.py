@@ -11,7 +11,7 @@ FIXTURES = {
     "clean": "value = 1\n",
     "low": "assert True\n",
     "medium": "import tempfile\nvalue = tempfile.mktemp()\n",
-    "high": "import pickle\nvalue = pickle.loads(b'')\n",
+    "high": "from flask import Flask\napp = Flask(__name__)\napp.run(debug=True)\n",
 }
 
 def main():
