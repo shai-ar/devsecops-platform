@@ -6,6 +6,12 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import hmac
+import secrets
+
+# Run as a module from the repository root.
+from scanner import normalize
+from evidence import canonical, verify
 
 FIXTURES = {
     "clean": "value = 1\n",
@@ -51,7 +57,23 @@ def main():
                 raise ValueError("unexpected clean findings")
         elif not counts[name.upper()]:
             raise ValueError("expected severity missing: " + name)
-        print(name, counts, metadata["exit_code"])
+        payload = normalize(raw, metadata['sha256'], result.stdout, result.returncode, 100)
+        keys = {kind: secrets.token_bytes(32) for kind in ('sast', 'sca', 'secrets')}
+        envelopes = {}
+        for kind, key in keys.items():
+            item = payload if kind == 'sast' else dict(payload, scanner=kind, status='passed', high=0)
+            envelopes[kind] = {'payload': item, 'mac': hmac.new(key, canonical(item), hashlib.sha256).hexdigest()}
+        expected = name in ('clean', 'low')
+        if verify(envelopes, metadata['sha256'], keys, 100)['allowed'] != expected:
+            raise ValueError('unexpected authenticated decision')
+        for kind in keys:
+            incomplete = {k: v for k, v in envelopes.items() if k != kind}
+            if verify(incomplete, metadata['sha256'], keys, 100)['allowed']:
+                raise ValueError('missing evidence accepted')
+        tampered = dict(envelopes, sast=dict(envelopes['sast'], mac='0' * 64))
+        if verify(tampered, metadata['sha256'], keys, 100)['allowed']:
+            raise ValueError('tampered evidence accepted')
+        print(name, counts, metadata['exit_code'], 'allowed=', expected)
 
 if __name__ == "__main__":
     main()
