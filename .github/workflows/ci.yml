@@ -15,10 +15,10 @@ jobs:
           python-version: '3.12'
       - run: python3 -m unittest discover -v
       - run: python3 -m pip install bandit==1.8.6
-      - run: python3 -m bandit gate.py evidence.py -ll -f json -o /tmp/bandit.json
+      - run: python3 -m bandit gate.py evidence.py scanner.py -ll -f json -o /tmp/bandit.json
       - run: python3 -c 'import json,sys; sys.exit(bool(json.load(open("/tmp/bandit.json"))["errors"]))'
       - name: Validate actual Bandit report contract
-        run: python3 labs/bandit_contract.py "$RUNNER_TEMP/bandit-contract-output"
+        run: python3 -m labs.bandit_contract "$RUNNER_TEMP/bandit-contract-output"
       - name: Retain synthetic scanner reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
