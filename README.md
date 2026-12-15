@@ -37,3 +37,7 @@ See the [vault-first credential policy](docs/credential-management.md). This pol
 ## Release input contract
 
 The normalized evaluator accepts plain dictionaries for the report container and individual scanner reports. Malformed containers return a structured denial; invalid candidate digests still raise `ValueError` and callers must block release. This avoids exceptions from malformed report containers without changing authentication or deployment behavior. Run `python -m unittest test_gate -v` and the full discovery suite. A typed schema validator is an alternative for larger interfaces; this dependency-free reference deliberately keeps the contract small. Rollback: revert this increment; callers must continue to deny on exceptions. No production deployment.
+
+## Independent scanner contract lab (experimental)
+
+Install `bandit==1.8.6` in an isolated virtual environment, then run `python labs/bandit_contract.py ./bandit-lab-output` with a new output directory. The lab scans synthetic source strings without executing them, retains original JSON, stderr, exit codes and fixture digests, and checks severity totals and expected findings. Actual execution and adapter integration are pending validation in issue #3. Do not treat these reports as authenticated release evidence. Use a disposable environment without credentials; subprocess output is not resource-bounded. Version pinning is not a dependency integrity guarantee. Rollback: revert the lab and this section; existing CI and release policy are unchanged.
