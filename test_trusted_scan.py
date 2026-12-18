@@ -14,6 +14,7 @@ class TrustedScanTests(unittest.TestCase):
         with patch('trusted_scan.run', return_value=subprocess.CompletedProcess([],0,self.report,b'')) as run:
             result, retained = scan(self.raw,self.digest,100)
             self.assertEqual(retained, self.report)
+            self.assertEqual(result["exit_code"], 0)
             self.assertEqual(result['payload']['digest'],self.digest)
             self.assertEqual(result['report_sha256'],hashlib.sha256(self.report).hexdigest())
             self.assertEqual(run.call_args.kwargs['timeout'],30)
@@ -38,3 +39,23 @@ class TrustedScanTests(unittest.TestCase):
     def test_version(self):
         with patch('trusted_scan.importlib.metadata.version',return_value='0'):
             with self.assertRaises(ValueError): scan(self.raw,self.digest,100)
+
+    def test_observed_findings_exit_status(self):
+        for level in ('LOW', 'MEDIUM', 'HIGH'):
+            data = json.loads(self.report)
+            data['results'] = [{'issue_severity':level}]
+            data['metrics']['_totals']['SEVERITY.'+level] = 1
+            report = json.dumps(data).encode()
+            with self.subTest(level=level), patch('trusted_scan.run',
+                    return_value=subprocess.CompletedProcess([],1,report,b'')):
+                metadata, retained = scan(self.raw,self.digest,100)
+                self.assertEqual(metadata['exit_code'],1)
+                self.assertEqual(metadata['payload']['status'],'passed' if level == 'LOW' else 'failed')
+                self.assertEqual(retained,report)
+
+    def test_inconsistent_exit_status_not_retained(self):
+        for invalid in (1, -9, False, 0.0):
+            with self.subTest(code=invalid), patch('trusted_scan.run',
+                    return_value=subprocess.CompletedProcess([],invalid,self.report,b'')):
+                with self.assertRaises(ValueError):
+                    scan(self.raw,self.digest,100)

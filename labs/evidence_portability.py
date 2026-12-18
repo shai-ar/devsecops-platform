@@ -4,7 +4,7 @@ import hmac
 import json
 import re
 from pathlib import Path
-from binding import issue, canonical, FIELDS, PAYLOAD
+from binding import issue, canonical, OBSERVED_FIELDS, PAYLOAD
 from combined import decide
 from scanner import normalize, unique
 from labs.bandit_contract import FIXTURES
@@ -44,8 +44,8 @@ def verify_fixture(directory, revision, run, attempt, name):
     if type(envelope) is not dict or set(envelope) != {"body","mac"}:
         raise ValueError("invalid envelope")
     body = envelope["body"]
-    if (type(body) is not dict or set(body) != FIELDS or
-        type(body["schema"]) is not int or body["schema"] != 1 or
+    if (type(body) is not dict or set(body) != OBSERVED_FIELDS or
+        type(body["schema"]) is not int or body["schema"] != 2 or
         body["execution_id"] != execution or
         body["scanner_version"] != "1.8.6" or
         body["configuration"] != "bandit-default-json" or
@@ -55,10 +55,8 @@ def verify_fixture(directory, revision, run, attempt, name):
     payload = body["payload"]
     if type(payload) is not dict or set(payload) != PAYLOAD:
         raise ValueError("invalid payload")
-    # The issuer does not retain exit status; infer it from findings for
-    # normalization only. This does not independently prove process completion.
-    findings = parse(report)["results"]
-    normalized = normalize(candidate,digest,report,int(bool(findings)),100)
+    # Schema 2 authenticates the observed process return code; never infer it.
+    normalized = normalize(candidate,digest,report,body["exit_code"],100)
     if canonical(payload) != canonical(normalized):
         raise ValueError("normalization mismatch")
     if type(reports) is not dict or set(reports) != set(trust):

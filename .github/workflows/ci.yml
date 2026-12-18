@@ -28,3 +28,14 @@ jobs:
           path: ${{ runner.temp }}/bandit-contract-output/
           retention-days: 7
           if-no-files-found: error
+      - name: Retain and verify authenticated portable evidence
+        run: |
+          python3 -m labs.evidence_portability retain "$RUNNER_TEMP/portable-evidence" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          python3 -m labs.evidence_portability verify "$RUNNER_TEMP/portable-evidence" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - name: Upload authenticated portable evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: portable-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/portable-evidence/
+          retention-days: 7
+          if-no-files-found: error
