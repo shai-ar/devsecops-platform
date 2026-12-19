@@ -15,7 +15,7 @@ jobs:
           python-version: '3.12'
       - run: python3 -m unittest discover -v
       - run: python3 -m pip install bandit==1.8.6
-      - run: python3 -m bandit gate.py evidence.py scanner.py bounded.py trusted_scan.py binding.py combined.py -ll -f json -o /tmp/bandit.json
+      - run: python3 -m bandit gate.py evidence.py scanner.py bounded.py trusted_scan.py binding.py combined.py labs/evidence_portability.py -ll -f json -o /tmp/bandit.json
       - run: python3 -c 'import json,sys; sys.exit(bool(json.load(open("/tmp/bandit.json"))["errors"]))'
       - name: Validate authenticated scanner acceptance
         run: python3 -m unittest labs.actual_scanner_acceptance -v
@@ -26,5 +26,16 @@ jobs:
         with:
           name: bandit-contract-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/bandit-contract-output/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain and verify authenticated portable evidence
+        run: |
+          python3 -m labs.evidence_portability retain "$RUNNER_TEMP/portable-evidence" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          python3 -m labs.evidence_portability verify "$RUNNER_TEMP/portable-evidence" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - name: Upload authenticated portable evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: portable-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/portable-evidence/
           retention-days: 7
           if-no-files-found: error
