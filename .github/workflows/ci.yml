@@ -15,7 +15,7 @@ jobs:
           python-version: '3.12'
       - run: python3 -m unittest discover -v
       - run: python3 -m pip install bandit==1.8.6
-      - run: python3 -m bandit gate.py evidence.py scanner.py bounded.py trusted_scan.py binding.py combined.py labs/evidence_portability.py -ll -f json -o /tmp/bandit.json
+      - run: python3 -m bandit gate.py evidence.py scanner.py bounded.py trusted_scan.py binding.py combined.py labs/evidence_portability.py labs/portable_archive.py -ll -f json -o /tmp/bandit.json
       - run: python3 -c 'import json,sys; sys.exit(bool(json.load(open("/tmp/bandit.json"))["errors"]))'
       - name: Validate authenticated scanner acceptance
         run: python3 -m unittest labs.actual_scanner_acceptance -v
@@ -32,6 +32,31 @@ jobs:
         run: |
           python3 -m labs.evidence_portability retain "$RUNNER_TEMP/portable-evidence" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
           python3 -m labs.evidence_portability verify "$RUNNER_TEMP/portable-evidence" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - name: Verify actual portable ZIP through repository adapter
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib
+          import os
+          import zipfile
+          from pathlib import Path
+          from labs.bandit_contract import FIXTURES
+          from labs.evidence_portability import FILE_LIMITS
+          from labs.portable_archive import verify_archive
+          root = Path(os.environ["RUNNER_TEMP"]) / "portable-evidence"
+          path = root.with_suffix(".zip")
+          with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED) as archive:
+              for fixture in FIXTURES:
+                  for filename in FILE_LIMITS:
+                      name = f"{fixture}/{filename}"
+                      archive.write(root / name, name)
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          decisions = verify_archive(path, os.environ["GITHUB_SHA"],
+              os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], digest)
+          for name, allowed in decisions.items():
+              print(name, "archive historical allowed =", allowed)
+          if decisions != dict(clean=True,low=True,medium=False,high=False):
+              raise SystemExit("unexpected archive historical decision")
+          PYTHON
       - name: Upload authenticated portable evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
