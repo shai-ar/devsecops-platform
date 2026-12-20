@@ -41,6 +41,8 @@ class AuthenticatedScannerContract(unittest.TestCase):
                 candidate = source.encode()
                 digest = hashlib.sha256(candidate).hexdigest()
                 envelope, report = issue(candidate, digest, 100, name, key)
+                self.assertEqual(envelope["body"]["schema"], 2)
+                self.assertEqual(envelope["body"]["exit_code"], 0 if name == "clean" else 1)
                 payload = envelope["body"]["payload"]
                 self.assertEqual(envelope["body"]["report_sha256"],
                                  hashlib.sha256(report).hexdigest())

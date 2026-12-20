@@ -20,4 +20,4 @@ def scan(candidate: bytes, digest: str, issued_at: int):
         if path.read_bytes() != candidate:
             raise ValueError('candidate changed during scan')
         payload = normalize(candidate, digest, result.stdout, result.returncode, issued_at)
-        return {'payload': payload, 'report_sha256': hashlib.sha256(result.stdout).hexdigest(), 'scanner_version': '1.8.6', 'configuration': 'bandit-default-json'}, result.stdout
+        return {'payload': payload, 'exit_code': result.returncode, 'report_sha256': hashlib.sha256(result.stdout).hexdigest(), 'scanner_version': '1.8.6', 'configuration': 'bandit-default-json'}, result.stdout
