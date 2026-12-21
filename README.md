@@ -1,5 +1,7 @@
 # DevSecOps Platform
 
+Part of the [Engineering Portfolio](https://github.com/shai-ar/engineering-portfolio). Explore the [engineering lessons](https://github.com/shai-ar/engineering-portfolio/tree/main/lessons) and [related learning material](https://github.com/shai-ar/engineering-portfolio/blob/main/docs/security-verification.md). This repository retains its specialist reference implementation and tests; the portfolio provides the shared learning path.
+
 [![CI](https://github.com/shai-ar/devsecops-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/shai-ar/devsecops-platform/actions/workflows/ci.yml)
 
 Executable reference implementation for fail-closed release policy. Normalized SAST, SCA and secrets reports must match the candidate SHA-256 digest and contain zero high or critical findings.
